@@ -17,8 +17,9 @@ PYTHONPATH=/data/openpilot nohup nice -n 19 bash -c \
   "sleep $DELAY; exec /usr/local/venv/bin/python3 $SRC_DIR/trip_logger.py loop" \
   >> "$HOME_DIR/log.txt" 2>&1 &
 
-# self-update in the background: never holds up the boot, never restarts a drive in progress
-[ "${1:-}" = "" ] && nohup bash -c "
+# self-update in the background: never holds up the boot, never restarts a drive in progress.
+# Only when this folder is its own clone: vendored inside another repo, that repo updates it.
+[ "${1:-}" = "" ] && [ "$(git -C "$SRC_DIR" rev-parse --show-toplevel 2>/dev/null)" = "$SRC_DIR" ] && nohup bash -c "
   for i in \$(seq 1 60); do
     if timeout 60 git -C '$SRC_DIR' pull --ff-only -q; then
       echo \"update ok \$(date '+%F %T') -> \$(git -C '$SRC_DIR' rev-parse --short HEAD)\"; exit 0
